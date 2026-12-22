@@ -155,3 +155,10 @@ export const RULES: string[] = [
   '신고가 쌓이면 글이 자동으로 숨겨지고 운영사가 검토합니다. 규칙을 어기면 이용이 제한될 수 있습니다.',
   '명예훼손·모욕 등 법적 문제가 생기면 관련 법에 따라 처리될 수 있습니다.',
 ];
+
+/** COM-007 금칙어. builtIn = 처음부터 있던 기본 목록 */
+export interface CommunityBannedWord {
+  word: string;
+  builtIn: boolean;
+  createdAt: string;
+}

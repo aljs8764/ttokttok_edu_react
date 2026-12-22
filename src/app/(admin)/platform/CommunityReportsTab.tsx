@@ -21,6 +21,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorMessage } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { boardKeyLabel, reasonLabel, type CommunityReport } from '@/lib/community';
+import BannedWords from './BannedWords';
 
 type Action = 'HIDE' | 'RESTORE' | 'DELETE' | 'DISMISS';
 const path = (r: CommunityReport) => `platform/community/${r.targetType}/${r.targetId}`;
@@ -60,8 +61,22 @@ function SanctionDialog({ report, onClose }: { report: CommunityReport; onClose:
   );
 }
 
-/** COM-008 커뮤니티 신고 처리 */
+/** COM-008 커뮤니티 신고 처리 · COM-007 금칙어 */
 export default function CommunityReportsTab() {
+  const t = useT();
+  const [view, setView] = useState<'REPORTS' | 'WORDS'>('REPORTS');
+  return (
+    <>
+      <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v: 'REPORTS' | 'WORDS' | null) => v && setView(v)} sx={{ mb: 2 }}>
+        <ToggleButton value="REPORTS">{t('신고 목록')}</ToggleButton>
+        <ToggleButton value="WORDS">{t('금칙어')}</ToggleButton>
+      </ToggleButtonGroup>
+      {view === 'REPORTS' ? <Reports /> : <BannedWords />}
+    </>
+  );
+}
+
+function Reports() {
   const t = useT();
   const qc = useQueryClient();
   const [status, setStatus] = useState<'OPEN' | 'RESOLVED'>('OPEN');
