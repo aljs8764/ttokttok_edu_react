@@ -167,7 +167,7 @@ function IdleSection() {
       <SettingRow
         title={t('자동 로그아웃')}
         menuId="AUTH-010"
-        description={t('관리자 웹을 이 시간 동안 쓰지 않으면 자동으로 로그아웃합니다(1분 전에 안내). 기관의 모든 교직원에게 적용되며, &quot;자동 로그인&quot;을 켠 경우에도 적용됩니다.')}
+        description={t('관리자 웹을 이 시간 동안 쓰지 않으면 자동으로 로그아웃합니다(1분 전에 안내). 기관의 모든 교직원에게 적용되며, "자동 로그인"을 켠 경우에도 적용됩니다.')}
         control={
           <TextField
             select size="small" label={t('미사용 시간')} sx={{ minWidth: 200 }} value={value ?? ''} disabled={!manager || value === undefined || save.isPending}

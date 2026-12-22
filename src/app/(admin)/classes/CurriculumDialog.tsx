@@ -118,7 +118,7 @@ export default function CurriculumDialog({ classroom, onClose }: { classroom: Cl
               </Stack>
             </Stack>
             <Divider />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{tr('최근 90일 · 알림장 작성 화면의 &lsquo;진도 불러오기&rsquo;로 인용할 수 있습니다.')}</Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{tr('최근 90일 · 알림장 작성 화면의 ‘진도 불러오기’로 인용할 수 있습니다.')}</Typography>
             <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {(progress.data ?? []).map((p) => (
                 <Box
