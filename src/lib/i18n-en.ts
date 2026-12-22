@@ -1616,4 +1616,10 @@ export const EN_SCREENS: Record<string, string> = {
   '원생 수 사용률': 'Student capacity used',
   '기능별 발송 채널': 'Channels by feature',
   '계정 보안': 'Account security',
+  '신고 목록': 'Reports',
+  '금칙어': 'Banned words',
+  '금칙어 (2~50자)': 'Banned word (2–50 characters)',
+  '등록된 금칙어가 없습니다.': 'No banned words.',
+  '금칙어 \'{0}\'을(를) 삭제할까요?': 'Delete the banned word \'{0}\'?',
+  '금칙어가 들어간 글·댓글은 올릴 수 없습니다. 띄어쓰기와 기호는 무시하고 비교하며, 이미 올라온 글에는 적용되지 않습니다.': 'Posts and comments containing a banned word can\'t be submitted. Spaces and symbols are ignored when matching, and existing posts are not affected.',
 };
