@@ -89,7 +89,7 @@ function RankTable({ rows, label, avg }: { rows: RankRow[]; label: string; avg: 
       </TableBody>
       {avg != null && (
         <caption style={{ captionSide: 'bottom', textAlign: 'left', paddingTop: 8 }}>
-          {tr('기관 평균 {0} · 평균보다 10%p 넘게 낮고 대상 5명 이상이면 &lsquo;취약&rsquo;으로 표시', { 0: ratioText(avg) })}
+          {tr('기관 평균 {0} · 평균보다 10%p 넘게 낮고 대상 5명 이상이면 ‘취약’으로 표시', { 0: ratioText(avg) })}
         </caption>
       )}
     </Table>

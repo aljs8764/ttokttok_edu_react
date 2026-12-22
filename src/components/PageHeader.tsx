@@ -32,7 +32,7 @@ export default function PageHeader({ title, menuId, description, actions, breadc
     breadcrumb ??
     (nav ? (
       <>
-        {t(nav.group)} ›{' '}
+        {nav.group !== nav.item.label && <>{t(nav.group)} ›{' '}</>}
         {pathname !== nav.item.href ? (
           <Box component={NextLink} href={nav.item.href} sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
             {t(nav.item.label)}

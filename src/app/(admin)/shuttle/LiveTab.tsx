@@ -28,7 +28,7 @@ export default function LiveTab() {
     mutationFn: (id: string) => api.post(`shuttle/trips/${id}/end`),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['shuttle'] }); },
   });
-  const trips = q.data ?? [];
+  const trips = useMemo(() => q.data ?? [], [q.data]);
   const trip = trips.find((t) => t.id === selected) ?? trips[0];
   const vehicles = useMemo(
     () => trips.filter((t) => t.position).map((t) => ({ id: t.id, lat: t.position!.lat, lng: t.position!.lng, label: t.vehicleName ?? t.routeName, stale: t.stale })),

@@ -52,7 +52,7 @@ export default function SubscriptionTab() {
   // 체험 중이면 현재 플랜(TRIAL)도 카드로 보여 준다
   const planCards = [
     ...(s && !plans.data?.some((p) => p.code === s.plan.code) ? [s.plan] : []),
-    ...(plans.data ?? []).filter((p) => p.code !== 'TRIAL'),
+    ...(plans.data ?? []).filter((p) => p.code !== 'TRIAL' || p.code === s?.plan.code),
   ];
 
   return (

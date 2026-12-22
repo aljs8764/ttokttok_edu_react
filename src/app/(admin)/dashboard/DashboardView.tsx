@@ -260,7 +260,7 @@ function OwnerDashboard({ widgets, actions }: { widgets: DashboardWidget[]; acti
         {widgets
           .filter((w) => w.visible && blocks[w.key])
           .map((w) => (
-            <Box key={w.key} sx={{ gridColumn: WIDE.has(w.key) ? '1 / -1' : undefined }}>
+            <Box key={w.key} sx={{ gridColumn: WIDE.has(w.key) ? '1 / -1' : undefined, '&:empty': { display: 'none' } }}>
               {blocks[w.key]}
             </Box>
           ))}

@@ -64,7 +64,7 @@ export default function SampleModeBanner({ empty }: { empty: boolean }) {
     return (
       <Alert
         severity="info"
-        sx={{ mb: 2 }}
+        sx={{ mb: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' }, '& .MuiAlert-message': { flex: { xs: '1 1 calc(100% - 40px)', sm: '1 1 auto' } }, '& .MuiAlert-action': { ml: { xs: 0, sm: 'auto' }, pl: { xs: 4.5, sm: 2 } } }}
         action={
           <Stack direction="row" spacing={1}>
             {others[0] && <Button size="small" onClick={() => switchInst.mutate(others[0].institutionId)}>{t('내 기관으로')}</Button>}
