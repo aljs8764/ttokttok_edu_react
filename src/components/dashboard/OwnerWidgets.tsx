@@ -39,8 +39,10 @@ import { ratioText } from '@/lib/stats';
 import { useSwitchInstitution } from '@/lib/session';
 import type { StaffMember } from '@/lib/types';
 import type {
-  ChurnReason, ChurnRisk, ClassFlag, InboxItem, InboxKey, InstitutionCard, OwnerBilling, OwnerClassRow, OwnerKpi, OwnerStaff, StaffMemo, StaffMemoAck,
+  ChurnRisk, ClassFlag, InboxItem, InboxKey, InstitutionCard, OwnerBilling, OwnerClassRow, OwnerKpi, OwnerStaff, StaffMemo, StaffMemoAck,
 } from '@/lib/dashboard';
+import { CHURN_REASON_LABEL } from '@/lib/dashboard';
+import ChurnPolicyDialog from '@/components/dashboard/ChurnPolicyDialog';
 import WidgetCard from '@/components/dashboard/WidgetCard';
 import KpiCard from '@/components/ui/KpiCard';
 import { color, tone } from '@/theme/tokens';
@@ -250,21 +252,16 @@ export function OwnerBillingWidget({ instId }: { instId?: string }) {
 }
 
 // ───────── DASH-013 이탈 위험 ─────────
-const REASON: Record<ChurnReason, string> = {
-  ABSENCE_UP: '결석 증가',
-  UNREAD: '알림장 미열람',
-  COUNSEL_WITHDRAW: '상담에서 퇴원 언급',
-  OVERDUE: '원비 연체',
-  PAUSED_BEFORE: '최근 휴원',
-};
-
 export function ChurnRiskWidget({ instId }: { instId?: string }) {
   const t = useT();
   const q = useQuery({ queryKey: ['owner', 'churn', instId], queryFn: () => api.get<ChurnRisk[]>('dashboard/owner/churn-risks', { limit: 10 }), enabled: !!instId, staleTime: 10 * 60_000 });
+  const [editing, setEditing] = useState(false);
   return (
+    <>
     <WidgetCard
       title={t('이탈 위험 원생')}
       menuId="DASH-013"
+      actions={<Button size="small" onClick={() => setEditing(true)}>{t('기준 설정')}</Button>}
       loading={q.isLoading}
       empty={!q.isLoading && !q.data?.length && t('이탈 징후가 보이는 원생이 없습니다')}
     >
@@ -281,7 +278,7 @@ export function ChurnRiskWidget({ instId }: { instId?: string }) {
               secondary={
                 <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
                   {r.reasons.map((x) => (
-                    <Chip key={x} size="small" variant="outlined" label={x === 'ABSENCE_UP' ? t('결석 {0}회 (이전 {1}회)', { 0: r.absentRecent, 1: r.absentBefore }) : t(REASON[x])} />
+                    <Chip key={x} size="small" variant="outlined" label={x === 'ABSENCE_UP' ? t('결석 {0}회 (이전 {1}회)', { 0: r.absentRecent, 1: r.absentBefore }) : t(CHURN_REASON_LABEL[x])} />
                   ))}
                 </Stack>
               }
@@ -297,6 +294,8 @@ export function ChurnRiskWidget({ instId }: { instId?: string }) {
         {t('결석 증가·알림장 미열람·상담 내용·연체·휴원 이력으로 매긴 참고 점수입니다. 상담 예약으로 먼저 이야기를 들어 보세요.')}
       </Typography>
     </WidgetCard>
+    {editing && <ChurnPolicyDialog instId={instId} onClose={() => setEditing(false)} />}
+    </>
   );
 }
 
