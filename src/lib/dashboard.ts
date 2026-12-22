@@ -69,6 +69,28 @@ export interface OwnerBilling {
 }
 
 export type ChurnReason = 'ABSENCE_UP' | 'UNREAD' | 'PAUSED_BEFORE' | 'OVERDUE' | 'COUNSEL_WITHDRAW';
+export const CHURN_REASON_LABEL: Record<ChurnReason, string> = {
+  ABSENCE_UP: '결석 증가',
+  UNREAD: '알림장 미열람',
+  COUNSEL_WITHDRAW: '상담에서 퇴원 언급',
+  OVERDUE: '원비 연체',
+  PAUSED_BEFORE: '최근 휴원',
+};
+/** 징후별 점수 (백엔드 ChurnReason.weight 와 같은 값) */
+export const CHURN_WEIGHT: Record<ChurnReason, number> = { ABSENCE_UP: 40, UNREAD: 25, COUNSEL_WITHDRAW: 30, OVERDUE: 20, PAUSED_BEFORE: 15 };
+/** 기관별 이탈 위험 기준 */
+export interface ChurnPolicy {
+  reasons: ChurnReason[];
+  threshold: number;
+  minAbsences: number;
+  absenceRisePct: number;
+  unreadPct: number;
+}
+/** 백엔드 ChurnPolicy 기본값과 같은 값 */
+export const CHURN_DEFAULT: ChurnPolicy = {
+  reasons: Object.keys(CHURN_WEIGHT) as ChurnReason[], threshold: 40, minAbsences: 3, absenceRisePct: 20, unreadPct: 70,
+};
+
 export interface ChurnRisk {
   studentId: string;
   studentName: string;
