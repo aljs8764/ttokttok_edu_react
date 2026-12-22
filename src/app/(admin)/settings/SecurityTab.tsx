@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -16,6 +14,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorMessage } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { useT } from '@/lib/i18n';
+import { MenuIdChip, SectionCard, StatusBadge } from '@/components/ui';
+import { color } from '@/theme/tokens';
 
 interface OtpStatus { enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number }
 
@@ -35,6 +35,23 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
         <Button size="small" variant="contained" onClick={onDone}>{t('적어 두었습니다')}</Button>
       </Stack>
     </Alert>
+  );
+}
+
+/** 디자인 '계정 보안' 한 줄 — 왼쪽 제목(14/600)·설명(12), 오른쪽 조작 */
+function SettingRow({ title, menuId, badge, description, control }: { title: string; menuId?: string; badge?: ReactNode; description: ReactNode; control?: ReactNode }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>
+      <Box sx={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography component="h4" sx={{ fontSize: 14, fontWeight: 600 }}>{title}</Typography>
+          {badge}
+          <MenuIdChip id={menuId} />
+        </Box>
+        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>{description}</Typography>
+      </Box>
+      {control}
+    </Box>
   );
 }
 
@@ -73,18 +90,16 @@ function OtpSection() {
   const s = status.data;
 
   return (
-    <Paper variant="outlined" sx={{ px: 3, py: 2.5 }}>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-        <Typography variant="h4" component="h3">{t('2단계 인증')}</Typography>
-        {s && <Chip size="small" color={s.enabled ? 'success' : 'default'} label={s.enabled ? t('사용 중') : t('꺼짐')} />}
-      </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {t('로그인할 때 비밀번호와 함께 휴대폰 인증 앱(Google Authenticator, Microsoft Authenticator 등)의 6자리 코드를 입력합니다. 비밀번호가 새도 계정을 지킬 수 있어 원장·실장 계정에 권장합니다.')}
-      </Typography>
-      {err && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(err)}</Alert>}
-      {codes && <Box sx={{ mb: 2 }}><RecoveryCodes codes={codes} onDone={() => setCodes(null)} /></Box>}
-
-      {s && !s.enabled && !setup && <Button variant="contained" onClick={() => start.mutate()} disabled={start.isPending}>{t('2단계 인증 켜기')}</Button>}
+    <Box sx={{ py: 1.75, borderBottom: `1px solid ${color.rowDivider}`, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <SettingRow
+        title={t('2단계 인증')}
+        menuId="AUTH-007"
+        badge={s && <StatusBadge kind={s.enabled ? 'done' : 'neutral'} label={s.enabled ? t('사용 중') : t('꺼짐')} />}
+        description={t('로그인할 때 비밀번호와 함께 휴대폰 인증 앱(Google Authenticator, Microsoft Authenticator 등)의 6자리 코드를 입력합니다. 비밀번호가 새도 계정을 지킬 수 있어 원장·실장 계정에 권장합니다.')}
+        control={s && !s.enabled && !setup && <Button variant="contained" onClick={() => start.mutate()} disabled={start.isPending}>{t('2단계 인증 켜기')}</Button>}
+      />
+      {err && <Alert severity="error">{errorMessage(err)}</Alert>}
+      {codes && <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />}
 
       {setup && (
         <Stack spacing={2}>
@@ -131,7 +146,7 @@ function OtpSection() {
           <Button onClick={() => setMode('idle')}>{t('취소')}</Button>
         </Stack>
       )}
-    </Paper>
+    </Box>
   );
 }
 
@@ -148,32 +163,36 @@ function IdleSection() {
   });
   const value = q.data?.idleMinutes;
   return (
-    <Paper variant="outlined" sx={{ px: 3, py: 2.5 }}>
-      <Typography variant="h4" component="h3" sx={{ mb: 1 }}>{t('자동 로그아웃')}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {t('관리자 웹을 이 시간 동안 쓰지 않으면 자동으로 로그아웃합니다(1분 전에 안내). 기관의 모든 교직원에게 적용되며, &quot;자동 로그인&quot;을 켠 경우에도 적용됩니다.')}
-      </Typography>
-      {(q.isError || save.isError) && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(q.error ?? save.error)}</Alert>}
-      <TextField
-        select size="small" label={t('미사용 시간')} sx={{ minWidth: 200 }} value={value ?? ''} disabled={!manager || value === undefined || save.isPending}
-        onChange={(e) => save.mutate(Number(e.target.value))}
-        helperText={manager ? ' ' : t('원장·실장만 바꿀 수 있습니다')}
-      >
-        {[...new Set([...IDLE_OPTIONS, ...(value !== undefined ? [value] : [])])].sort((a, b) => a - b).map((m) => (
-          <MenuItem key={m} value={m}>{m === 0 ? t('사용 안 함') : m >= 60 ? t('{0}시간', { 0: m / 60 }) : t('{0}분', { 0: m })}</MenuItem>
-        ))}
-      </TextField>
-      {save.isSuccess && <Alert severity="success" sx={{ mt: 1 }} onClose={() => save.reset()}>{t('저장했습니다. 다른 교직원은 다음 페이지 이동 때부터 적용됩니다.')}</Alert>}
-    </Paper>
+    <Box sx={{ py: 1.75, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <SettingRow
+        title={t('자동 로그아웃')}
+        menuId="AUTH-010"
+        description={t('관리자 웹을 이 시간 동안 쓰지 않으면 자동으로 로그아웃합니다(1분 전에 안내). 기관의 모든 교직원에게 적용되며, &quot;자동 로그인&quot;을 켠 경우에도 적용됩니다.')}
+        control={
+          <TextField
+            select size="small" label={t('미사용 시간')} sx={{ minWidth: 200 }} value={value ?? ''} disabled={!manager || value === undefined || save.isPending}
+            onChange={(e) => save.mutate(Number(e.target.value))}
+            helperText={manager ? undefined : t('원장·실장만 바꿀 수 있습니다')}
+          >
+            {[...new Set([...IDLE_OPTIONS, ...(value !== undefined ? [value] : [])])].sort((a, b) => a - b).map((m) => (
+              <MenuItem key={m} value={m}>{m === 0 ? t('사용 안 함') : m >= 60 ? t('{0}시간', { 0: m / 60 }) : t('{0}분', { 0: m })}</MenuItem>
+            ))}
+          </TextField>
+        }
+      />
+      {(q.isError || save.isError) && <Alert severity="error">{errorMessage(q.error ?? save.error)}</Alert>}
+      {save.isSuccess && <Alert severity="success" onClose={() => save.reset()}>{t('저장했습니다. 다른 교직원은 다음 페이지 이동 때부터 적용됩니다.')}</Alert>}
+    </Box>
   );
 }
 
 /** 설정 > 보안 (AUTH-007 · AUTH-010) */
 export default function SecurityTab() {
+  const t = useT();
   return (
-    <Stack spacing={2} sx={{ maxWidth: 760 }}>
+    <SectionCard title={t('계정 보안')} sx={{ maxWidth: 820, pb: 1 }}>
       <OtpSection />
       <IdleSection />
-    </Stack>
+    </SectionCard>
   );
 }

@@ -1602,4 +1602,18 @@ export const EN_SCREENS: Record<string, string> = {
   '이메일': 'Email',
   '비밀번호': 'Password',
   '서버에 연결할 수 없습니다': 'Cannot connect to the server',
+  // UI/UX 디자인 적용 ⑧ (셔틀·구독·알림 채널·보안·교재)
+  '실시간 셔틀 위치': 'Live shuttle locations',
+  '{0} 갱신': 'Updated {0}',
+  '운행 중인 셔틀': 'Running shuttles',
+  '다음 정류장 {0}': 'Next stop {0}',
+  '정류장 도착 예정': 'Stop arrival estimates',
+  '운행을 고르면 정류장별 도착 예정이 보입니다.': 'Select a trip to see arrival estimates for each stop.',
+  '이동 경로': 'Route taken',
+  '구독 플랜': 'Subscription plan',
+  '/월': '/mo',
+  '체험 종료 {0}': 'Trial ends {0}',
+  '원생 수 사용률': 'Student capacity used',
+  '기능별 발송 채널': 'Channels by feature',
+  '계정 보안': 'Account security',
 };

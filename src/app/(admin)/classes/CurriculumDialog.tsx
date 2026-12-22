@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -12,9 +11,6 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
@@ -31,6 +27,11 @@ import { api, errorMessage } from '@/lib/api';
 import type { Classroom } from '@/lib/types';
 import { useT } from '@/lib/i18n';
 import MenuIdChip from '@/components/ui/MenuIdChip';
+import StatusBadge from '@/components/ui/StatusBadge';
+import { chart, color } from '@/theme/tokens';
+
+/** 교재 표지 자리 색 (디자인 Curriculum 교재 카드) */
+const COVERS = [chart.blue, chart.accent, chart.green, chart.violet, chart.amber];
 
 export interface Textbook { id: string; classroomId: string; name: string; publisher: string | null; memo: string | null; archived: boolean }
 export interface Progress {
@@ -118,26 +119,29 @@ export default function CurriculumDialog({ classroom, onClose }: { classroom: Cl
             </Stack>
             <Divider />
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{tr('최근 90일 · 알림장 작성 화면의 &lsquo;진도 불러오기&rsquo;로 인용할 수 있습니다.')}</Typography>
-            <List dense>
+            <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {(progress.data ?? []).map((p) => (
-                <ListItem
+                <Box
+                  component="li"
                   key={p.id}
-                  divider
-                  secondaryAction={
-                    <>
-                      <IconButton size="small" onClick={() => setPf({ id: p.id, date: dayjs(p.date), textbookId: p.textbookId ?? '', content: p.content, homework: p.homework ?? '' })}><EditIcon fontSize="small" /></IconButton>
-                      <IconButton size="small" onClick={() => deleteProgress.mutate(p.id)}><DeleteIcon fontSize="small" /></IconButton>
-                    </>
-                  }
+                  sx={{ display: 'grid', gridTemplateColumns: { xs: '64px 1fr auto', sm: '72px 1fr 160px auto' }, gap: 1.5, alignItems: 'center', py: 1.5, fontSize: 14, borderBottom: `1px solid ${color.rowDivider}`, bgcolor: p.id === pf.id ? color.selected : undefined }}
                 >
-                  <ListItemText
-                    primary={`${dayjs(p.date).format('M/D (dd)')} ${p.content}${p.textbookName ? ` · ${p.textbookName}` : ''}`}
-                    secondary={`${p.homework ? tr('숙제: {0} · ', { 0: p.homework }) : ''}${p.authorName}`}
-                  />
-                </ListItem>
+                  <Typography variant="mono" sx={{ fontSize: 13, color: 'text.secondary' }}>{dayjs(p.date).format('M/D (dd)')}</Typography>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Box sx={{ fontWeight: 600 }}>{p.content}</Box>
+                    <Typography variant="body2" color="text.secondary">
+                      {p.homework ? tr('숙제: {0} · ', { 0: p.homework }) : ''}{p.authorName}
+                    </Typography>
+                  </Box>
+                  <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>{p.textbookName ?? '-'}</Typography>
+                  <Box sx={{ display: 'flex' }}>
+                    <IconButton aria-label={tr('수정')} onClick={() => setPf({ id: p.id, date: dayjs(p.date), textbookId: p.textbookId ?? '', content: p.content, homework: p.homework ?? '' })}><EditIcon fontSize="small" /></IconButton>
+                    <IconButton aria-label={tr('삭제')} onClick={() => deleteProgress.mutate(p.id)}><DeleteIcon fontSize="small" /></IconButton>
+                  </Box>
+                </Box>
               ))}
-              {progress.data?.length === 0 && <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>{tr('기록된 진도가 없습니다.')}</Typography>}
-            </List>
+              {progress.data?.length === 0 && <Typography component="li" variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>{tr('기록된 진도가 없습니다.')}</Typography>}
+            </Box>
           </>
         )}
 
@@ -153,21 +157,22 @@ export default function CurriculumDialog({ classroom, onClose }: { classroom: Cl
               </Button>
             </Stack>
             <FormControlLabel control={<Switch size="small" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />} label={tr('보관한 교재도 보기')} />
-            <List dense>
-              {(textbooks.data ?? []).map((t) => (
-                <ListItem
-                  key={t.id}
-                  divider
-                  secondaryAction={<IconButton size="small" onClick={() => setTb({ id: t.id, name: t.name, publisher: t.publisher ?? '', memo: t.memo ?? '', archived: t.archived })}><EditIcon fontSize="small" /></IconButton>}
-                >
-                  <ListItemText
-                    primary={<Box component="span">{t.name}{t.archived && <Chip size="small" label={tr('보관')} sx={{ ml: 1 }} />}</Box>}
-                    secondary={[t.publisher, t.memo].filter(Boolean).join(' · ') || undefined}
-                  />
-                </ListItem>
+            <Box component="ul" sx={{ listStyle: 'none', m: 0, mt: 1, p: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              {(textbooks.data ?? []).map((t, i) => (
+                <Box component="li" key={t.id} sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: 1.5, border: `1px solid ${t.id === tb.id ? color.primary : color.divider}`, borderRadius: '10px', opacity: t.archived ? 0.7 : 1 }}>
+                  <Box aria-hidden sx={{ width: 40, height: 52, borderRadius: '4px', flex: 'none', bgcolor: t.archived ? color.neutral : COVERS[i % COVERS.length] }} />
+                  <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Box component="strong" sx={{ fontSize: 14 }}>{t.name}</Box>
+                      {t.archived && <StatusBadge kind="ended" label={tr('보관')} />}
+                    </Box>
+                    {(t.publisher || t.memo) && <Typography variant="caption" color="text.secondary">{[t.publisher, t.memo].filter(Boolean).join(' · ')}</Typography>}
+                  </Box>
+                  <IconButton aria-label={tr('수정')} onClick={() => setTb({ id: t.id, name: t.name, publisher: t.publisher ?? '', memo: t.memo ?? '', archived: t.archived })}><EditIcon fontSize="small" /></IconButton>
+                </Box>
               ))}
-              {textbooks.data?.length === 0 && <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>{tr('등록된 교재가 없습니다.')}</Typography>}
-            </List>
+              {textbooks.data?.length === 0 && <Typography component="li" variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>{tr('등록된 교재가 없습니다.')}</Typography>}
+            </Box>
           </>
         )}
       </DialogContent>

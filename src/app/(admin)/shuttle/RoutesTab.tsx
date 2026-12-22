@@ -14,7 +14,6 @@ import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import Table from '@mui/material/Table';
@@ -32,6 +31,7 @@ import { api, errorMessage } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { ShuttleRider, ShuttleRoute } from '@/lib/shuttle';
 import type { Page, Student } from '@/lib/types';
+import { SectionCard, StatusBadge } from '@/components/ui';
 import ShuttleMap from '@/components/ShuttleMap';
 import { useT } from '@/lib/i18n';
 
@@ -198,32 +198,32 @@ export default function RoutesTab() {
   const q = useQuery({ queryKey: ['shuttle', 'routes', instId, manager], queryFn: () => api.get<ShuttleRoute[]>('shuttle/routes', { all: manager }), enabled: !!instId });
   return (
     <>
-      {manager && (
-        <Stack direction="row" sx={{ mb: 2 }}>
-          <Button variant="contained" sx={{ ml: 'auto' }} onClick={() => setEditing('new')}>{t('노선 추가')}</Button>
-        </Stack>
-      )}
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(q.error)}</Alert>}
-      <Paper variant="outlined" sx={{ overflowX: 'auto' }}>
+      <SectionCard
+        flush
+        title={t('노선·정류장')}
+        actions={manager ? <Button variant="contained" onClick={() => setEditing('new')}>{t('노선 추가')}</Button> : undefined}
+        sx={{ overflowX: 'auto', pb: 0 }}
+      >
         <Table size="small">
           <TableHead><TableRow><TableCell>{t('노선')}</TableCell><TableCell>{t('차량')}</TableCell><TableCell>{t('기사')}</TableCell><TableCell align="right">{t('정류장')}</TableCell><TableCell align="right">{t('탑승')}</TableCell><TableCell>{t('상태')}</TableCell></TableRow></TableHead>
           <TableBody>
             {q.data?.map((r) => (
               <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setEditing(r)}>
-                <TableCell>{r.name}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{r.name}</TableCell>
                 <TableCell>{[r.vehicleName, r.plateNo].filter(Boolean).join(' · ') || '-'}</TableCell>
                 <TableCell>{r.driverName ?? '-'}</TableCell>
                 <TableCell align="right">{r.stops.length}</TableCell>
                 <TableCell align="right">{t('{0}명', { 0: r.riderCount })}</TableCell>
                 <TableCell>
-                  {r.runningTripId ? <Chip size="small" color="success" label={t('운행 중')} /> : r.active ? <Chip size="small" variant="outlined" label={t('대기')} /> : <Chip size="small" label={t('미사용')} />}
+                  {r.runningTripId ? <StatusBadge tone="coral" label={t('운행 중')} /> : r.active ? <StatusBadge tone="green" label={t('대기')} /> : <StatusBadge kind="ended" label={t('미사용')} />}
                 </TableCell>
               </TableRow>
             ))}
-            {q.data?.length === 0 && <TableRow><TableCell colSpan={6} align="center">{t('등록된 노선이 없습니다')}</TableCell></TableRow>}
+            {q.data?.length === 0 && <TableRow><TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary' }}>{t('등록된 노선이 없습니다')}</TableCell></TableRow>}
           </TableBody>
         </Table>
-      </Paper>
+      </SectionCard>
       {editing && <Editor route={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
