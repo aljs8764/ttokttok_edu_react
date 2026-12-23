@@ -1636,4 +1636,5 @@ export const EN_SCREENS: Record<string, string> = {
   '이탈 징후를 하나 이상 골라 주세요': 'Select at least one warning sign.',
   '고른 징후의 점수를 모두 더해도 {0}점이라 목록에 아무도 나오지 않습니다.': 'The selected signs add up to only {0}, so no one would be listed.',
   '기본값으로': 'Reset to default',
+  '댓글·답글 앱 알림 받기': 'App alerts for comments and replies',
 };

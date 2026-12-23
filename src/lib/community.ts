@@ -66,6 +66,8 @@ export interface CommunityMe {
   sanctionPermanent: boolean;
   sanctionReason: string | null;
   newComments: number;
+  /** 댓글·답글 앱 푸시를 받는지 (계정 단위) */
+  pushEnabled: boolean;
 }
 
 export interface MyCommunityComment {

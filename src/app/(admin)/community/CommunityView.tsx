@@ -19,8 +19,10 @@ import Typography from '@mui/material/Typography';
 import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
 import ChatIcon from '@mui/icons-material/ChatBubbleOutline';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import PageHeader from '@/components/PageHeader';
 import { api, errorMessage } from '@/lib/api';
@@ -71,6 +73,11 @@ export default function CommunityView() {
   const t = useT();
   const boardsQ = useQuery({ queryKey: ['community', 'boards'], queryFn: () => api.get<CommunityBoard[]>('community/boards') });
   const meQ = useQuery({ queryKey: ['community', 'me'], queryFn: () => api.get<CommunityMe>('community/me') });
+  const qc = useQueryClient();
+  const push = useMutation({
+    mutationFn: (enabled: boolean) => api.put<CommunityMe>('community/me/push', { enabled }),
+    onSuccess: (m) => qc.setQueryData(['community', 'me'], m),
+  });
   const boards = useMemo(() => boardsQ.data ?? [], [boardsQ.data]);
   const [boardKey, setBoardKey] = useState<string | null>(null);
   const [sort, setSort] = useState<PostSort>('LATEST');
@@ -127,7 +134,7 @@ export default function CommunityView() {
   const insts = boards.filter((b) => b.scope === 'INSTITUTION');
   const posts = (isMine ? myPostsQ.data : postsQ.data)?.pages.flatMap((p) => p.items) ?? [];
   const activeQ = isMine ? myPostsQ : postsQ;
-  const err = boardsQ.error ?? meQ.error ?? activeQ.error ?? myCommentsQ.error;
+  const err = boardsQ.error ?? meQ.error ?? activeQ.error ?? myCommentsQ.error ?? push.error;
 
   const boardItem = (b: CommunityBoard) => (
     <ListItemButton key={b.key} selected={boardKey === b.key} onClick={() => { setBoardKey(b.key); setCategory('ALL'); setQ(''); setSearch(''); }}>
@@ -180,7 +187,7 @@ export default function CommunityView() {
 
           <Paper component="section" aria-label={isMine ? t('내가 쓴 글·댓글') : board ? boardLabel(board) : undefined} sx={{ flex: 1, minWidth: 0, width: '100%', overflow: 'hidden' }}>
             {isMine ? (
-              <Box sx={{ px: 3, py: 2, borderBottom: `1px solid ${color.rowDivider}` }}>
+              <Box sx={{ px: 3, py: 2, borderBottom: `1px solid ${color.rowDivider}`, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
                 <SegmentTabs<'posts' | 'comments'>
                   value={myTab}
                   onChange={setMyTab}
@@ -190,6 +197,12 @@ export default function CommunityView() {
                     { value: 'comments', label: t('내 댓글') },
                   ]}
                 />
+                {me && (
+                  <FormControlLabel
+                    control={<Switch size="small" checked={push.isPending ? push.variables : me.pushEnabled} disabled={push.isPending} onChange={(e) => push.mutate(e.target.checked)} />}
+                    label={t('댓글·답글 앱 알림 받기')}
+                  />
+                )}
               </Box>
             ) : board && (
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} useFlexGap flexWrap="wrap" sx={{ px: 3, py: 2, borderBottom: `1px solid ${color.rowDivider}` }} alignItems={{ sm: 'center' }}>
