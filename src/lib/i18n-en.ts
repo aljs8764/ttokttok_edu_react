@@ -1560,7 +1560,7 @@ export const EN_SCREENS: Record<string, string> = {
   '{0}곳 선택 · 선택을 풀면 그 기관은 모든 메뉴를 씁니다.': '{0} selected · Unselected institutions use all menus.',
   '\'{0}\' 그룹을 지울까요? 이 그룹을 쓰는 기관 {1}곳은 모든 메뉴를 쓰게 됩니다.': 'Delete the \'{0}\' group? The {1} institutions using it will get all menus.',
   '\'{0}\' 그룹을 지울까요?': 'Delete the \'{0}\' group?',
-  '그룹에 매핑되지 않은 기관은 모든 메뉴를 씁니다. 설정·문의하기는 끌 수 없습니다.': 'Institutions without a group use all menus. Settings and Support cannot be turned off.',
+  '그룹에 매핑되지 않은 기관은 모든 메뉴를 씁니다. 설정·문의하기는 끌 수 없습니다. 끈 메뉴는 화면과 그 메뉴 전용 API가 함께 막히고, 원생·반·교직원·데일리 리포트처럼 다른 화면이 함께 쓰는 기능은 화면만 숨깁니다.': 'Institutions without a group use all menus. Settings and Support cannot be turned off. Turning a menu off blocks its screen and its own APIs; features shared with other screens, such as students, classes, staff and the daily report, are only hidden.',
   '그룹': 'Group',
   '메뉴': 'Menus',
   '매핑 기관': 'Institutions',

@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography';
 import NextLink from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, errorMessage } from '@/lib/api';
+import { useDisabledMenus } from '@/lib/menus';
 import type { Album } from '@/lib/comm';
 import { dateTime } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -29,8 +30,10 @@ export default function EventFollowUpPanel({ eventId, instId }: { eventId: strin
   const t = useT();
   const qc = useQueryClient();
   const [pick, setPick] = useState('');
+  // 앨범 메뉴를 끈 기관은 새 앨범을 고르거나 올릴 수 없다 (앨범 API 가 막힘, SAAS-008). 이미 연결된 앨범은 보이고 해제할 수 있다
+  const albumsOn = !useDisabledMenus().disabled.has('/albums');
   const albums = useQuery({ queryKey: ['event-albums', eventId], queryFn: () => api.get<EventAlbumLink[]>(`events/${eventId}/albums`), enabled: !!instId });
-  const allAlbums = useQuery({ queryKey: ['albums', instId], queryFn: () => api.get<Album[]>('albums', { size: 30 }), enabled: !!instId });
+  const allAlbums = useQuery({ queryKey: ['albums', instId], queryFn: () => api.get<Album[]>('albums', { size: 30 }), enabled: !!instId && albumsOn });
   const reviews = useQuery({ queryKey: ['event-reviews', eventId], queryFn: () => api.get<EventReview[]>(`events/${eventId}/reviews`), enabled: !!instId });
 
   const setAlbums = (data: EventAlbumLink[]) => qc.setQueryData(['event-albums', eventId], data);
@@ -58,14 +61,14 @@ export default function EventFollowUpPanel({ eventId, instId }: { eventId: strin
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
             {t('학부모 앱의 행사 화면에 함께 보입니다. 앨범 공개 대상에 포함된 보호자에게만 보입니다.')}
           </Typography>
-          <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+          {albumsOn && <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
             <TextField select size="small" label={t('앨범 고르기')} value={pick} onChange={(e) => setPick(e.target.value)} sx={{ flex: 1 }}>
               {candidates.length === 0 && <MenuItem value="" disabled>{t('연결할 앨범이 없습니다')}</MenuItem>}
               {candidates.map((a) => <MenuItem key={a.id} value={a.id}>{t('{0} ({1}장)', { 0: a.title, 1: a.itemCount })}</MenuItem>)}
             </TextField>
             <Button variant="outlined" disabled={!pick || link.isPending} onClick={() => link.mutate(pick)}>{t('연결')}</Button>
-          </Stack>
-          <Button size="small" component={NextLink} href="/albums">{t('앨범 새로 올리기')}</Button>
+          </Stack>}
+          {albumsOn && <Button size="small" component={NextLink} href="/albums">{t('앨범 새로 올리기')}</Button>}
           <List dense>
             {(albums.data ?? []).map((a) => (
               <ListItem key={a.albumId} divider secondaryAction={<Button size="small" color="error" onClick={() => unlink.mutate(a.albumId)}>{t('해제')}</Button>}>

@@ -33,6 +33,7 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { api, errorMessage } from '@/lib/api';
+import { useDisabledMenus } from '@/lib/menus';
 import { won } from '@/lib/billing';
 import { dateTime, ROLE_LABEL, time } from '@/lib/format';
 import { ratioText } from '@/lib/stats';
@@ -191,6 +192,8 @@ export function OwnerBillingWidget({ instId }: { instId?: string }) {
   const t = useT();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['owner', 'billing', instId], queryFn: () => api.get<OwnerBilling>('dashboard/owner/billing'), enabled: !!instId, refetchInterval: 300_000 });
+  // 수납 관리 메뉴를 끈 기관은 다시 알림(수납 API)을 쓸 수 없다 (SAAS-008)
+  const canRemind = !useDisabledMenus().disabled.has('/invoices');
   const remind = useMutation({
     mutationFn: (id: string) => api.post(`invoices/${id}/remind`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['owner', 'billing'] }),
@@ -223,7 +226,7 @@ export function OwnerBillingWidget({ instId }: { instId?: string }) {
                 <ListItem
                   key={i.id}
                   divider
-                  secondaryAction={<Button size="small" disabled={remind.isPending} onClick={() => remind.mutate(i.id)}>{t('다시 알림')}</Button>}
+                  secondaryAction={canRemind ? <Button size="small" disabled={remind.isPending} onClick={() => remind.mutate(i.id)}>{t('다시 알림')}</Button> : undefined}
                 >
                   <ListItemText primary={`${i.studentName} · ${won(i.amount)}`} secondary={`${i.title} · ${dayjs(i.dueDate).format(t('M월 D일'))}`} />
                 </ListItem>

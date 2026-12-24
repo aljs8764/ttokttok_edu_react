@@ -15,6 +15,7 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { api, errorMessage } from '@/lib/api';
+import { useDisabledMenus } from '@/lib/menus';
 import { dateTime, time } from '@/lib/format';
 import type { DashboardWidget, TeacherDashboard } from '@/lib/dashboard';
 import WidgetCard from '@/components/dashboard/WidgetCard';
@@ -243,6 +244,9 @@ function WorkAndMemos({ d, loading, readOnly, instId }: P & { readOnly: boolean;
   const qc = useQueryClient();
   const refresh = () => void qc.invalidateQueries({ queryKey: ['dashboard', 'teacher', instId] });
   const punch = useMutation({ mutationFn: (op: 'check-in' | 'check-out') => api.post(`staff-attendance/${op}`), onSuccess: refresh });
+  // 교직원 출퇴근 메뉴를 끈 기관은 출퇴근 버튼을 숨긴다 (API 도 막힘, SAAS-008)
+  const punchOff = useDisabledMenus().disabled.has('/staff-attendance');
+  const canPunch = !readOnly && !punchOff;
   const ack = useMutation({ mutationFn: (v: { id: string; done?: boolean }) => api.post(`staff-memos/${v.id}/ack`, v.done === undefined ? undefined : { done: v.done }), onSuccess: refresh });
   const w = d?.work;
   const hours = w ? `${Math.floor(w.weekMinutes / 60)}:${String(w.weekMinutes % 60).padStart(2, '0')}` : '-';
@@ -259,8 +263,8 @@ function WorkAndMemos({ d, loading, readOnly, instId }: P & { readOnly: boolean;
               </Typography>
               <Typography variant="caption" color="text.secondary">{t('이번 주 근무 {0}', { 0: hours })}</Typography>
             </Box>
-            {!readOnly && !w.checkInAt && <Button variant="contained" size="small" disabled={punch.isPending} onClick={() => punch.mutate('check-in')}>{t('출근')}</Button>}
-            {!readOnly && w.checkInAt && !w.checkOutAt && <Button variant="outlined" size="small" disabled={punch.isPending} onClick={() => punch.mutate('check-out')}>{t('퇴근')}</Button>}
+            {canPunch && !w.checkInAt && <Button variant="contained" size="small" disabled={punch.isPending} onClick={() => punch.mutate('check-in')}>{t('출근')}</Button>}
+            {canPunch && w.checkInAt && !w.checkOutAt && <Button variant="outlined" size="small" disabled={punch.isPending} onClick={() => punch.mutate('check-out')}>{t('퇴근')}</Button>}
           </Stack>
           {w.runningTripId && (
             <Alert severity="success" sx={{ mt: 1.5 }}>{t('셔틀 운행 중: {0}', { 0: w.runningRouteName ?? '' })}</Alert>
