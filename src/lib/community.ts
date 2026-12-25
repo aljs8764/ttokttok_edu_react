@@ -66,7 +66,7 @@ export interface CommunityMe {
   sanctionPermanent: boolean;
   sanctionReason: string | null;
   newComments: number;
-  /** 댓글·답글 앱 푸시를 받는지 (계정 단위) */
+  /** 커뮤니티 앱 푸시(댓글·답글·신고 처리 결과)를 받는지 (계정 단위) */
   pushEnabled: boolean;
 }
 
@@ -78,6 +78,24 @@ export interface MyCommunityComment {
   deleted: boolean;
   createdAt: string;
 }
+
+/** 내가 한 신고와 처리 결과. 숨김·삭제돼 볼 수 없는 글이면 postId·postTitle 이 null */
+export interface MyCommunityReport {
+  id: string;
+  targetType: 'POST' | 'COMMENT';
+  postId: string | null;
+  postTitle: string | null;
+  reason: ReportReason;
+  outcome: 'REVIEWING' | 'ACTIONED' | 'KEPT';
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export const OUTCOME_LABEL: Record<MyCommunityReport['outcome'], string> = {
+  REVIEWING: '검토 중입니다',
+  ACTIONED: '숨김·삭제 조치했습니다',
+  KEPT: '검토 결과 문제가 없었습니다',
+};
 
 export interface CommunityReport {
   targetType: 'POST' | 'COMMENT';

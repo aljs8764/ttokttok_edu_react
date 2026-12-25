@@ -31,9 +31,9 @@ import SegmentTabs from '@/components/ui/SegmentTabs';
 import EmptyState from '@/components/ui/EmptyState';
 import { color } from '@/theme/tokens';
 import {
-  CATEGORIES, ago, authorLabel, boardLabel, categoryLabel,
+  CATEGORIES, OUTCOME_LABEL, ago, authorLabel, boardLabel, categoryLabel, reasonLabel,
   type CommunityBoard, type CommunityMe, type CommunityPage, type CommunityPostDetail, type CommunityPostSummary,
-  type MyCommunityComment, type PostCategory, type PostSort,
+  type MyCommunityComment, type MyCommunityReport, type PostCategory, type PostSort,
 } from '@/lib/community';
 import { PostDialog, RulesDialog, WriteDialog } from './CommunityDialogs';
 
@@ -87,7 +87,7 @@ export default function CommunityView() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [writing, setWriting] = useState<{ editing?: CommunityPostDetail } | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const [myTab, setMyTab] = useState<'posts' | 'comments'>('posts');
+  const [myTab, setMyTab] = useState<'posts' | 'comments' | 'reports'>('posts');
 
   useEffect(() => {
     if (boardKey == null && boards.length > 0) setBoardKey(boards[0].key);
@@ -119,6 +119,11 @@ export default function CommunityView() {
     enabled: isMine && myTab === 'comments',
     queryFn: () => api.get<MyCommunityComment[]>('community/me/comments', { page: 0 }),
   });
+  const myReportsQ = useQuery({
+    queryKey: ['community', 'my-reports'],
+    enabled: isMine && myTab === 'reports',
+    queryFn: () => api.get<MyCommunityReport[]>('community/me/reports', { page: 0 }),
+  });
 
   /** 규칙 미동의면 동의 창을 열고 true */
   const needRules = () => {
@@ -134,7 +139,7 @@ export default function CommunityView() {
   const insts = boards.filter((b) => b.scope === 'INSTITUTION');
   const posts = (isMine ? myPostsQ.data : postsQ.data)?.pages.flatMap((p) => p.items) ?? [];
   const activeQ = isMine ? myPostsQ : postsQ;
-  const err = boardsQ.error ?? meQ.error ?? activeQ.error ?? myCommentsQ.error ?? push.error;
+  const err = boardsQ.error ?? meQ.error ?? activeQ.error ?? myCommentsQ.error ?? myReportsQ.error ?? push.error;
 
   const boardItem = (b: CommunityBoard) => (
     <ListItemButton key={b.key} selected={boardKey === b.key} onClick={() => { setBoardKey(b.key); setCategory('ALL'); setQ(''); setSearch(''); }}>
@@ -188,19 +193,20 @@ export default function CommunityView() {
           <Paper component="section" aria-label={isMine ? t('내가 쓴 글·댓글') : board ? boardLabel(board) : undefined} sx={{ flex: 1, minWidth: 0, width: '100%', overflow: 'hidden' }}>
             {isMine ? (
               <Box sx={{ px: 3, py: 2, borderBottom: `1px solid ${color.rowDivider}`, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
-                <SegmentTabs<'posts' | 'comments'>
+                <SegmentTabs<'posts' | 'comments' | 'reports'>
                   value={myTab}
                   onChange={setMyTab}
                   ariaLabel={t('내 활동')}
                   items={[
                     { value: 'posts', label: t('내 글') },
                     { value: 'comments', label: t('내 댓글') },
+                    { value: 'reports', label: t('신고 내역') },
                   ]}
                 />
                 {me && (
                   <FormControlLabel
                     control={<Switch size="small" checked={push.isPending ? push.variables : me.pushEnabled} disabled={push.isPending} onChange={(e) => push.mutate(e.target.checked)} />}
-                    label={t('댓글·답글 앱 알림 받기')}
+                    label={t('커뮤니티 앱 알림 받기')}
                   />
                 )}
               </Box>
@@ -231,7 +237,19 @@ export default function CommunityView() {
               </Stack>
             )}
 
-            {isMine && myTab === 'comments' ? (
+            {isMine && myTab === 'reports' ? (
+              <List disablePadding>
+                {myReportsQ.data?.length === 0 && <EmptyState dense title={t('신고한 내용이 없습니다.')} />}
+                {myReportsQ.data?.map((r) => (
+                  <ListItemButton key={r.id} divider disabled={!r.postId} onClick={() => { if (r.postId) setOpenId(r.postId); }} sx={{ '&.Mui-disabled': { opacity: 1 } }}>
+                    <ListItemText
+                      primary={t(OUTCOME_LABEL[r.outcome])}
+                      secondary={`${r.targetType === 'COMMENT' ? t('댓글 신고') : t('글 신고')} · ${t(reasonLabel(r.reason))} · ${ago(r.createdAt)} · ${r.postTitle ?? t('지금은 볼 수 없는 글입니다')}`}
+                    />
+                  </ListItemButton>
+                ))}
+              </List>
+            ) : isMine && myTab === 'comments' ? (
               <List disablePadding>
                 {myCommentsQ.data?.length === 0 && <EmptyState dense title={t('쓴 댓글이 없습니다.')} />}
                 {myCommentsQ.data?.map((c) => (
