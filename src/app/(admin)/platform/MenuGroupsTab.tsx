@@ -205,7 +205,7 @@ export default function MenuGroupsTab() {
       <Paper sx={{ overflowX: 'auto', pt: 2.5 }}>
         <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 3, pb: 2, position: 'sticky', left: 0 }}>
           <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-            {t('그룹에 매핑되지 않은 기관은 모든 메뉴를 씁니다. 설정·문의하기는 끌 수 없습니다.')}
+            {t('그룹에 매핑되지 않은 기관은 모든 메뉴를 씁니다. 설정·문의하기는 끌 수 없습니다. 끈 메뉴는 화면과 그 메뉴 전용 API가 함께 막히고, 원생·반·교직원·데일리 리포트처럼 다른 화면이 함께 쓰는 기능은 화면만 숨깁니다.')}
           </Typography>
           <Button variant="contained" onClick={() => setEditing('new')}>{t('메뉴 그룹 추가')}</Button>
         </Stack>
