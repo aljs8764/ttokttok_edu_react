@@ -587,6 +587,7 @@ export const EN_SCREENS: Record<string, string> = {
   '상담': 'Consultation',
   '상담 선생님': 'Consulting teacher',
   '상담 시간 열기': 'Open consultation slots',
+  '상담 시간 {0}개를 열었습니다. {1}개는 이미 연 시간과 겹쳐서 뺐습니다.': 'Opened {0} slot(s). Skipped {1} that overlap slots already open.',
   '상담 완료': 'Consultation done',
   '상담일': 'Consultation date',
   '상담일지·메모': 'Counseling notes & memos',

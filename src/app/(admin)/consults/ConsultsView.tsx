@@ -55,7 +55,7 @@ const STATUS: Record<ConsultStatus, { label: string; color: 'default' | 'success
   CANCELED: { label: '취소', color: 'warning' },
 };
 
-function OpenDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function OpenDialog({ onClose, onDone }: { onClose: () => void; onDone: (opened: number, skipped: number) => void }) {
   const tr = useT();
   const { session, manager } = useSession();
   const instId = session?.institution?.institutionId;
@@ -66,7 +66,7 @@ function OpenDialog({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       date: f.date, startTime: f.startTime, minutes: Number(f.minutes), count: Number(f.count), breakMinutes: Number(f.breakMinutes),
       mode: f.mode, location: f.location || null, teacherId: f.teacherId || null,
     }),
-    onSuccess: () => { onDone(); onClose(); },
+    onSuccess: (slots) => { onDone(slots.length, Number(f.count) - slots.length); onClose(); },
   });
   const preview = useMemo(() => {
     const out: string[] = [];
@@ -124,6 +124,7 @@ export default function ConsultsView() {
   const instId = session?.institution?.institutionId;
   const [from, setFrom] = useState(dayjs().startOf('day'));
   const [openDialog, setOpenDialog] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const to = from.add(13, 'day');
   const q = useQuery({
     queryKey: ['consults', instId, from.format('YYYY-MM-DD')],
@@ -163,6 +164,7 @@ export default function ConsultsView() {
         <Typography variant="body2" color="text.secondary">{tr('예약 {0}건', { 0: booked })}</Typography>
       </Stack>
       {(q.isError || act.isError) && <Alert severity="error" sx={{ mb: 2 }}>{errorMessage(q.error ?? act.error)}</Alert>}
+      {notice && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       {q.isFetching && <LinearProgress />}
       {q.data?.length === 0 && <Alert severity="info">{tr('이 기간에 열린 상담 시간이 없습니다.')}</Alert>}
       <Stack spacing={2}>
@@ -209,7 +211,10 @@ export default function ConsultsView() {
           </Paper>
         ))}
       </Stack>
-      {openDialog && <OpenDialog onClose={() => setOpenDialog(false)} onDone={refresh} />}
+      {openDialog && <OpenDialog onClose={() => setOpenDialog(false)} onDone={(opened, skipped) => {
+        setNotice(skipped > 0 ? tr('상담 시간 {0}개를 열었습니다. {1}개는 이미 연 시간과 겹쳐서 뺐습니다.', { 0: opened, 1: skipped }) : null);
+        refresh();
+      }} />}
     </>
   );
 }
